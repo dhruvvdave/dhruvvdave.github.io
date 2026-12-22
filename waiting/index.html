@@ -33,7 +33,12 @@ label{display:grid;gap:4px;font-weight:600}
 #total{font-size:clamp(52px,14vw,104px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:6px}
 #total small{font-size:.45em;margin:0 .22em 0 .04em}
 #state{font-weight:600;padding:0 16px;min-height:1.5em}
-.sky svg{display:block;width:100%;height:clamp(210px,38vw,340px);overflow:visible}
+.sky>svg{display:block;width:100%;height:clamp(210px,38vw,340px);overflow:visible}
+#hp{margin:14px 16px 0;min-height:78px}#hp b{font-weight:800}
+#hearts{display:flex;justify-content:center;gap:4px;margin:4px 0 2px}
+#hearts svg{width:clamp(26px,8vw,34px);height:auto;overflow:visible;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;fill:#d4213a}
+#hearts svg.lost{fill:none;opacity:.45}#hearts svg.risk{animation:beat .7s infinite alternate}#hearts svg.hit{animation:hit .9s ease-out}
+@keyframes beat{to{transform:scale(1.22)}}@keyframes hit{0%{fill:#fff;opacity:1;transform:scale(1.7)}25%{transform:translateX(-7px) rotate(-14deg) scale(1.4);fill:#d4213a}50%{transform:translateX(7px) rotate(14deg)}100%{transform:none}}
 .car{transition:transform 1.1s ease-out}.car.gone{transform:translateX(-1400px)}
 .puff{animation:p 1.8s infinite ease-out}.puff+.puff{animation-delay:.9s}
 @keyframes p{from{transform:none;opacity:.8}to{transform:translate(-26px,-16px);opacity:0}}
@@ -43,6 +48,7 @@ label{display:grid;gap:4px;font-weight:600}
 <h1>Waiting for Aman</h1>
 <div id="total" role="timer" aria-label="Total time waited">0<small>m</small>00<small>s</small></div>
 <p id="state">Loading the damage so far…</p>
+<div id="hp" hidden><b id="hpT"></b><div id="hearts" role="img"></div><p id="hpN"></p></div>
 <svg viewBox="150 0 500 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs>
 <g id="carShape">
@@ -75,6 +81,34 @@ label{display:grid;gap:4px;font-weight:600}
 </g>
 </svg>
 </header>
+<style>
+#ko{background:#5c1930;color:#fff;padding:32px 16px;text-align:center}#ko>*{max-width:560px;margin-inline:auto}
+#ko h2{font-size:clamp(30px,8vw,44px);line-height:1.05}#ko>p{margin-top:8px}
+#ko button.big{background:#ffe08a;border-color:#ffe08a;color:#2b1733;font-weight:800;font-size:20px;min-height:60px;width:100%;margin-top:20px}
+#ko button.ghost{color:#fff;border-color:#b98197;margin-top:16px}#koMsg{font-weight:600;color:#ffd0c4}
+#reel{position:relative;height:330px;overflow:hidden;margin-top:20px;border-radius:12px;background:#3c0e20}
+#reel::before,#reel::after{content:"";position:absolute;z-index:2;top:50%;margin-top:-14px;border:14px solid transparent}
+#reel::before{left:0;border-left-color:#ffe08a}#reel::after{right:0;border-right-color:#ffe08a}
+#strip{padding:0 22px;will-change:transform}
+.tick{height:110px;padding:5px 0}
+.tick>div{height:100%;display:grid;align-content:center;padding:4px 30px;color:#2b1733;background:radial-gradient(circle at 0 50%,#0000 11px,#ffe08a 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 11px,#ffe08a 12px) right/51% 100% no-repeat;border-radius:8px}
+.tick:nth-child(3n+2)>div{--c:#fff;background:radial-gradient(circle at 0 50%,#0000 11px,#fff 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 11px,#fff 12px) right/51% 100% no-repeat}
+.tick:nth-child(3n)>div{background:radial-gradient(circle at 0 50%,#0000 11px,#f7a99b 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 11px,#f7a99b 12px) right/51% 100% no-repeat}
+.tick b{font-size:22px;line-height:1.1;font-weight:800}
+#won{height:auto;margin-top:20px}#won>div{padding:26px 34px;gap:8px}#won b{font-size:30px}#won.pop{animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(.6) rotate(-6deg)}55%{transform:scale(1.07) rotate(2deg)}100%{transform:none}}
+details{margin-top:18px;text-align:start}summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:48px}
+#pool{list-style:none;margin:0;padding:0}#pool li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+#ko #pool li{border-color:#8a4560}#ko #pool button{color:#fff;border-color:#b98197;flex:none}#pool b{display:block}
+</style>
+<section id="ko" hidden>
+<h2 id="koT"></h2><p id="koN"></p>
+<div id="reel" hidden aria-hidden="true"><div id="strip"></div></div>
+<div class="tick" id="won" aria-live="polite" hidden><div><b id="wonT"></b><span id="wonN"></span></div></div>
+<button type="button" class="big" id="draw">Draw a ticket</button>
+<button type="button" class="ghost" id="served">He did it, start a new round</button>
+<p id="koMsg" role="alert"></p>
+</section>
 <main>
 <style>
 #start{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
@@ -106,6 +140,7 @@ label{display:grid;gap:4px;font-weight:600}
 #log{list-style:none;margin:8px 0 0;padding:0}#log li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border-bottom:1px solid var(--line);padding:8px 0}
 #log .t{flex:1 1 150px;overflow-wrap:anywhere}#log small{display:block;color:var(--soft);font-size:14px}#log b{font-variant-numeric:tabular-nums}
 #log button{min-height:44px;padding:4px 10px;border-color:transparent;color:var(--teal)}
+#past{margin:8px 0 0;padding-left:20px}
 #undo{display:flex;align-items:center;gap:12px;margin-top:10px}
 #add{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end;margin-top:12px}
 </style>
@@ -116,6 +151,8 @@ label{display:grid;gap:4px;font-weight:600}
 <ul id="log"></ul>
 <button type="button" id="more" hidden>Show all</button>
 </section>
+<section id="risk" hidden><h2>What he's risking</h2><details id="poolD"><summary id="poolS"></summary><ul id="pool"></ul></details></section>
+<section id="pastS" hidden><h2>Punishments served</h2><ul id="past"></ul></section>
 <section>
 <h2 id="addH">Add one you forgot to time</h2>
 <form id="add"><label for="aWho">Name<input id="aWho" maxlength="30" autocomplete="off"></label><label for="aMin">Minutes<input id="aMin" inputmode="decimal" autocomplete="off"></label><button id="aGo" disabled>Add wait</button><button type="button" id="aX" hidden>Cancel</button></form>
@@ -134,12 +171,46 @@ const API="https://driveway-waiting-api.vercel.app/api/waits";
 let rev=-1,skew=0,rows=[],ready=false,all=false,edit=null,gone=null,busy=false;
 const dur=r=>Math.max(0,(r.end??Date.now()+skew)-r.start);
 const say=t=>$('msg').textContent=t;
-const take=d=>{if(d.rev<rev)return;rev=d.rev;skew=d.now-Date.now();rows=d.rows;render()};
+let game=null,spinning=false,sure=0;
+const take=d=>{if(d.rev<rev)return;const old=game;rev=d.rev;skew=d.now-Date.now();rows=d.rows;game=d.health?d:null;
+  if(old&&game?.draw&&!old.draw&&game.draw.how==='draw')spin(game.draw);render();
+  if(old&&game&&game.health.hearts<old.health.hearts)for(let i=game.health.hearts;i<old.health.hearts;i++)$('hearts').children[i].classList.add('hit')};
+const ticket=p=>{const o=el('div',null,'tick'),i=el('div');i.append(el('b',p.name));o.append(i);return o};
+// The server has already drawn the winner; the reel is built to stop on it.
+function spin(draw){
+  const pool=game.pool,win=pool.find(p=>p.id===draw.id),still=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!win||still)return;
+  const list=[];while(list.length<46){const s=[...pool].sort(()=>Math.random()-.5);if(s[0]===list.at(-1))s.push(s.shift());list.push(...s)}
+  const at=42;list.length=46;list[at]=win;for(const i of[at-1,at+1])while(list[i]===win||list[i]===list[i-1]&&i!==at+1)list[i]=pool[Math.floor(Math.random()*pool.length)];
+  spinning=true;$('strip').replaceChildren(...list.map(ticket));$('ko').hidden=$('reel').hidden=false;$('ko').scrollIntoView({behavior:'smooth',block:'center'});
+  const y=i=>`translateY(${110-110*i}px)`,off=Math.random()*60-30;
+  const a=$('strip').animate([{transform:y(1),easing:'cubic-bezier(.12,.72,.12,1)'},{transform:`translateY(${110-110*at+off}px)`,offset:.93,easing:'ease-in-out'},{transform:y(at)}],{duration:6500,fill:'forwards'});
+  const end=()=>{if(!spinning)return;spinning=false;setTimeout(()=>{render();$('won').classList.add('pop')},600)};
+  a.onfinish=end;setTimeout(end,8000);
+}
+function renderGame(){
+  $('hp').hidden=$('risk').hidden=!game;if(!game)return;
+  const{hearts:n,max,record,by}=game.health,ko=!n||!!game.draw,left=game.draw?0:n,draw=game.draw;
+  $('hpT').textContent="Aman's health";$('hearts').setAttribute('aria-label',`${left} of ${max} hearts left`);
+  const H=$('hearts');if(H.children.length!==max)H.innerHTML='<svg viewBox="0 0 24 23"><path d="M12 21.5C5 15.5 2 12 2 8a5.2 5.2 0 0 1 10-2.2A5.2 5.2 0 0 1 22 8c0 4-3 7.500-10 13.500Z"/></svg>'.repeat(max);
+  [...H.children].forEach((h,i)=>{h.classList.toggle('lost',i>=left);if(i<left)h.classList.remove('hit')});
+  $('hpN').textContent=ko?'Out of hearts':record?`Beat ${by}'s ${words(record)} to take a heart`:'First wait over a minute sets the time to beat';
+  $('ko').hidden=!ko;$('risk').hidden=ko;(ko?$('ko'):$('risk')).append($('poolD'));$('poolD').hidden=!!draw;
+  if($('pool').dataset.k!==String(ko)){$('pool').dataset.k=ko;$('poolS').textContent=ko?'Or pick one yourself':`See all ${game.pool.length} punishments`;
+    $('pool').replaceChildren(...game.pool.map(p=>{const l=el('li'),t=el('div');t.append(el('b',p.name),p.how);l.append(t);
+      if(ko){const b=el('button','Pick');b.type='button';b.setAttribute('aria-label',`Pick ${p.name}`);b.onclick=()=>write({op:'pick',punishment:p.id});l.append(b)}return l}))}
+  const p=draw&&game.pool.find(p=>p.id===draw.id);
+  $('koT').textContent=spinning?'Drawing his fate…':draw?'Aman has to do this':'Aman is out of hearts';
+  $('koN').textContent=draw?(spinning?'':draw.how==='draw'?`Drawn for ${draw.by}, who took the last heart.`:`Chosen for ${draw.by}, who took the last heart.`):`${by} took the last one, so ${by} draws his punishment.`;
+  $('reel').hidden=!spinning;$('won').hidden=!p||spinning;if(p){$('wonT').textContent=p.name;$('wonN').textContent=p.how}else $('won').classList.remove('pop');
+  $('draw').hidden=!!draw;$('served').hidden=!draw||spinning;if(!draw){sure=0;$('served').textContent='He did it, start a new round'}
+  $('pastS').hidden=!game.past.length;$('past').replaceChildren(...[...game.past].reverse().map(x=>el('li',`${game.pool.find(p=>p.id===x.id)?.name??'Punishment'}, ${new Date(x.served).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})}`)));
+}
+
 async function call(body){
   const r=await fetch(API,{signal:AbortSignal.timeout(15000),...(body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
   const d=await r.json();if(!r.ok)throw Object.assign(new Error(),{told:d.error});return d;
 }
-const fail=e=>say(e.told||"That didn't save. Check your signal and try again.");
+const fail=(e,i)=>$(i).textContent=e.told||"That didn't save. Check your signal and try again.";
 const where=()=>new Promise((ok,no)=>{
   const bad=t=>no(Object.assign(new Error(),{told:t}));
   if(!navigator.geolocation)return bad("This browser can't share your location. Open the page in Safari or Chrome.");
@@ -147,12 +218,13 @@ const where=()=>new Promise((ok,no)=>{
     e=>bad(e.code===1?'Allow location for this page in your browser settings, then try again.':"Couldn't find your location. Try again in a moment."),
     {enableHighAccuracy:true,timeout:15000,maximumAge:0});
 });
-async function write(body){if(busy)return false;busy=true;say('');const g=$('go'),t=g.textContent;try{if(body.op!=='stop'){g.textContent='Checking location…';body.at=await where()}take(await call(body));return true}catch(e){fail(e);return false}finally{busy=false;g.textContent=t}}
+async function write(body){if(busy)return false;busy=true;say('');$('koMsg').textContent='';const k=/draw|pick|served/.test(body.op),g=$(k?'draw':'go'),t=g.textContent;try{if(body.op!=='stop'){g.textContent='Checking location…';body.at=await where()}take(await call(body));return true}catch(e){fail(e,k?'koMsg':'msg');return false}finally{busy=false;g.textContent=t}}
 
 function tick(){
   const live=rows.filter(r=>r.end==null),[h,m,s]=parts(rows.reduce((a,r)=>a+dur(r),0));
   const t=$('total');t.replaceChildren();
   (h?[[h,'h'],[p2(m),'m'],[p2(s),'s']]:[[m,'m'],[p2(s),'s']]).forEach(([n,u])=>t.append(String(n),el('small',u)));
+  const risk=game&&!game.draw&&game.health.record&&live.some(r=>dur(r)>game.health.record)?game.health.hearts-1:-1;[...$('hearts').children].forEach((h,i)=>h.classList.toggle('risk',i===risk));
   for(const r of live){const e=$('t-'+r.id);if(e)e.textContent=clock(dur(r))}
 }
 function render(){
@@ -177,7 +249,7 @@ function render(){
     e.onclick=()=>{edit=r;$('aWho').value=r.name;$('aMin').value=+(dur(r)/6e4).toFixed(2);form();$('aMin').focus()};
     x.onclick=async()=>{if(await write({op:'delete',id:r.id})){gone=r;$('undo').hidden=false}};
     li.append(t,el('b',words(dur(r))),e,x);return li}));
-  $('more').hidden=all||done.length<=10;tick();
+  $('more').hidden=all||done.length<=10;renderGame();tick();
 }
 function form(){$('addH').textContent=edit?`Fix ${edit.name}'s wait`:'Add one you forgot to time';$('aGo').textContent=edit?'Save change':'Add wait';$('aX').hidden=!edit}
 function clear(){edit=null;$('aWho').value=$('aMin').value='';mem.set('aWho','');mem.set('aMin','');form()}
@@ -193,6 +265,8 @@ $('add').onsubmit=async e=>{e.preventDefault();if(!ready)return;const name=$('aW
   if(!name||!(min>0&&min<=1440)){say('Add a name and a number of minutes, up to 1440.');$('msg').scrollIntoView({block:'center'});return}
   const ms=Math.round(min*6e4),r=edit;
   if(await write(r?{op:'edit',id:r.id,name,ms}:{op:'add',name,ms}))clear()};
+$('draw').onclick=()=>write({op:'draw'});
+$('served').onclick=()=>{if(!sure){sure=1;$('served').textContent='Tap again to confirm';setTimeout(()=>{sure=0;$('served').textContent='He did it, start a new round'},4000);return}write({op:'served'})};
 $('aX').onclick=clear;$('more').onclick=()=>{all=true;render()};
 $('undoB').onclick=async()=>{const r=gone;if(r&&await write({op:'restore',id:r.id})){gone=null;$('undo').hidden=true}};
 setInterval(()=>{if(rows.some(r=>r.end==null))tick()},1000);
