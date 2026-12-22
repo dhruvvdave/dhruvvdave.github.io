@@ -145,7 +145,7 @@ const where=()=>new Promise((ok,no)=>{
   if(!navigator.geolocation)return bad("This browser can't share your location. Open the page in Safari or Chrome.");
   navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),
     e=>bad(e.code===1?'Allow location for this page in your browser settings, then try again.':"Couldn't find your location. Try again in a moment."),
-    {enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0});
 });
 async function write(body){if(busy)return false;busy=true;say('');const g=$('go'),t=g.textContent;try{if(body.op!=='stop'){g.textContent='Checking location…';body.at=await where()}take(await call(body));return true}catch(e){fail(e);return false}finally{busy=false;g.textContent=t}}
 
