@@ -81,12 +81,14 @@ label{display:grid;gap:4px;font-weight:600}
 #start button{font-size:18px;padding-inline:22px}
 @media(max-width:480px){#start{grid-template-columns:minmax(0,1fr)}#start button{min-height:60px;font-size:20px}}
 #msg{color:light-dark(#a81f2e,#ff9d9d);font-weight:600}
+#near{color:var(--soft);font-size:14px;margin-top:8px}
 #live{display:grid;margin-top:14px}
 .now{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:2px solid var(--line);padding:12px 0}
 .now b,.now span{display:block}.now span{font-size:28px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 </style>
 <section>
 <form id="start"><label for="who">Who's in the driveway?<input id="who" maxlength="30" autocomplete="off" placeholder="Your name"></label><button class="go" id="go" disabled>I'm outside, start</button></form>
+<p id="near">Only works within 400 m of his house. Your location is checked, not saved.</p>
 <p id="msg" role="alert"></p>
 <div id="live"></div>
 </section>
@@ -138,7 +140,14 @@ async function call(body){
   const d=await r.json();if(!r.ok)throw Object.assign(new Error(),{told:d.error});return d;
 }
 const fail=e=>say(e.told||"That didn't save. Check your signal and try again.");
-async function write(body){if(busy)return false;busy=true;say('');try{take(await call(body));return true}catch(e){fail(e);return false}finally{busy=false}}
+const where=()=>new Promise((ok,no)=>{
+  const bad=t=>no(Object.assign(new Error(),{told:t}));
+  if(!navigator.geolocation)return bad("This browser can't share your location. Open the page in Safari or Chrome.");
+  navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),
+    e=>bad(e.code===1?'Allow location for this page in your browser settings, then try again.':"Couldn't find your location. Try again in a moment."),
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+async function write(body){if(busy)return false;busy=true;say('');const g=$('go'),t=g.textContent;try{if(body.op!=='stop'){g.textContent='Checking location…';body.at=await where()}take(await call(body));return true}catch(e){fail(e);return false}finally{busy=false;g.textContent=t}}
 
 function tick(){
   const live=rows.filter(r=>r.end==null),[h,m,s]=parts(rows.reduce((a,r)=>a+dur(r),0));
