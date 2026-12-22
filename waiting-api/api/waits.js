@@ -1,6 +1,8 @@
 // Shared store for https://dhruvdave.ca/waiting
 // GET  -> { rev, now, rows }
-// POST -> { op: 'start'|'stop'|'add'|'edit'|'delete'|'restore', ... } -> same shape
+// POST -> { op: 'start'|'stop'|'add'|'edit'|'delete'|'restore', at: { lat, lng, acc }, ... } -> same shape
+// Every op except 'stop' must come from within RADIUS of DRIVEWAY ("lat,lng", a secret env var).
+// The caller's position is only compared, never stored or logged, and no distance is returned.
 import { randomUUID } from 'node:crypto';
 import { get, put } from '@vercel/blob';
 
@@ -8,8 +10,22 @@ const FILE = 'waits.json';
 const ORIGINS = ['https://dhruvdave.ca', 'https://www.dhruvdave.ca'];
 const DAY = 86400000;
 const MAX = 5000;
+const RADIUS = 400; // metres
+const SLACK = 75; // most GPS error we forgive
 
 class Bad extends Error {}
+
+export function checkNear(at, place = process.env.DRIVEWAY) {
+  const [lat, lng] = (place || '').split(',').map(Number);
+  if (!place || !Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error('DRIVEWAY is not set');
+  const ok = (v, m) => typeof v === 'number' && Math.abs(v) <= m;
+  if (!at || !ok(at.lat, 90) || !ok(at.lng, 180) || !(at.acc >= 0)) throw new Bad('Turn on location to use the timer.');
+  if (at.acc > RADIUS) throw new Bad('Your location is too rough. Turn on precise location and try again.');
+  const rad = Math.PI / 180, a = Math.sin((at.lat - lat) * rad / 2) ** 2 +
+    Math.cos(lat * rad) * Math.cos(at.lat * rad) * Math.sin((at.lng - lng) * rad / 2) ** 2;
+  if (12742000 * Math.asin(Math.min(1, Math.sqrt(a))) > RADIUS + Math.min(at.acc, SLACK))
+    throw new Bad("You're not close enough to his driveway.");
+}
 
 async function load() {
   const r = await get(FILE, { access: 'private', useCache: false });
@@ -72,6 +88,7 @@ export default async function handler(req, res) {
     if (origin && !ORIGINS.includes(origin)) return res.status(403).json({ error: 'Not allowed.' });
     const body = req.body;
     if (!body || typeof body !== 'object') throw new Bad('Nothing sent.');
+    if (body.op !== 'stop') checkNear(body.at);
     // Two phones can save at once: write only if the file is unchanged, otherwise re-read and redo.
     for (let i = 0; ; i++) {
       const { data, etag } = await load();
