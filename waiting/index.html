@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="A running total of every minute spent in Aman's driveway.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Waiting for Aman</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#24142b);--ink:light-dark(#2b1733,#fbeff2);--soft:light-dark(#6d5a74,#c9b3cd);--line:light-dark(#dccfe0,#4c3555);--red:#c22f3d;--teal:light-dark(#0d6f78,#5cc6cf);--snow:light-dark(#fff,#3b2545)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.15;font-weight:800}
+main{max-width:960px;margin:auto;padding:24px 16px 64px;display:grid;gap:44px}
+button,input{font:inherit;min-height:48px;border-radius:8px;color:var(--ink)}
+input{width:100%;border:2px solid var(--line);background:var(--bg);padding:6px 12px}
+button{border:2px solid var(--line);background:none;padding:6px 16px;font-weight:600;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+label{display:grid;gap:4px;font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sky{background:light-dark(linear-gradient(#ef8f86,#fbd3b8),linear-gradient(#3a1c4a,#a3485f));overflow:hidden;text-align:center;padding-top:28px}
+.sky h1{font-size:32px;line-height:1.05;font-weight:800}
+#total{font-size:clamp(52px,14vw,104px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:6px}
+#total small{font-size:.45em;margin:0 .22em 0 .04em}
+#state{font-weight:600;padding:0 16px;min-height:1.5em}
+.sky svg{display:block;width:100%;height:clamp(210px,38vw,340px);overflow:visible}
+.car{transition:transform 1.1s ease-out}.car.gone{transform:translateX(-1400px)}
+.puff{animation:p 1.8s infinite ease-out}.puff+.puff{animation-delay:.9s}
+@keyframes p{from{transform:none;opacity:.8}to{transform:translate(-26px,-16px);opacity:0}}
+#him{animation:h 3s infinite ease-in-out alternate}@keyframes h{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+</style>
+<header class="sky">
+<h1>Waiting for Aman</h1>
+<div id="total" role="timer" aria-label="Total time waited">0<small>m</small>00<small>s</small></div>
+<p id="state">Loading the damage so far…</p>
+<svg viewBox="150 0 500 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+<g id="carShape">
+<path d="M4 44Q4 28 20 26L34 8Q38 3 46 3H76Q83 3 88 9L101 25Q120 27 121 42V52H4Z"/>
+<path d="M4 41H121V52H4Z" fill="#000" opacity=".22"/>
+<path d="M39 11Q41 9 46 9H58V25H29Z M63 9H75Q79 9 82 13L92 25H63Z" fill="#dff3f3"/>
+<path d="M36 3Q38 -2 46 -2H76Q83 -2 87 4Q62 0 36 3Z" fill="#fff"/>
+<rect x="4" y="32" width="6" height="7" rx="2" fill="#ff5a4d"/><rect x="113" y="32" width="8" height="7" rx="3" fill="#fff3b0"/>
+<g fill="#21122a"><circle cx="30" cy="52" r="12"/><circle cx="96" cy="52" r="12"/></g><g fill="#b9aebd"><circle cx="30" cy="52" r="5"/><circle cx="96" cy="52" r="5"/></g>
+<circle class="puff" cx="-4" cy="48" r="6" fill="#fff"/><circle class="puff" cx="-4" cy="48" r="5" fill="#fff"/>
+</g></defs>
+<path d="M-1500 226Q-500 150 100 205T900 190T2300 226V400H-1500Z" fill="light-dark(#f6bfae,#6b2f55)"/>
+<g fill="light-dark(#7d4a6b,#371a42)"><path d="M190 236L222 128L254 236Z"/><path d="M700 240L738 110L776 240Z"/><path d="M90 236L116 150L142 236Z"/></g>
+<g fill="#fff" opacity=".85"><path d="M222 128L234 168Q222 160 210 168Z"/><path d="M738 110L752 158Q738 149 724 158Z"/><path d="M116 150L126 182Q116 175 106 182Z"/></g>
+<rect x="600" y="52" width="22" height="50" fill="#7b1f35"/><rect x="596" y="47" width="30" height="8" rx="4" fill="#fff"/>
+<rect x="438" y="112" width="204" height="130" fill="#b23a43"/><path d="M590 112H642V242H610Z" fill="#8d2939"/>
+<path d="M438 116L540 52L642 116Z" fill="#b23a43"/>
+<path d="M420 122L540 42L660 122L652 130L540 57L428 130Z" fill="#fff"/><path d="M428 130L540 57L652 130L648 134L540 64L432 134Z" fill="#5c1930" opacity=".5"/>
+<rect x="512" y="98" width="56" height="50" fill="#fff"/><clipPath id="win"><rect x="517" y="103" width="46" height="40"/></clipPath>
+<g clip-path="url(#win)"><rect id="glass" x="517" y="103" width="46" height="40" fill="#533049"/><g id="him" fill="#3a1c36" visibility="hidden"><circle cx="540" cy="121" r="8"/><path d="M526 146Q526 130 540 130T554 146Z"/><path d="M551 137L558 118L552 114" fill="none" stroke="#3a1c36" stroke-width="5" stroke-linecap="round"/></g></g>
+<rect x="508" y="146" width="64" height="7" rx="3" fill="#fff"/>
+<rect x="454" y="172" width="44" height="70" fill="#fff"/><rect x="459" y="177" width="34" height="65" fill="#0f6c74"/><circle cx="487" cy="212" r="3" fill="#ffe08a"/>
+<rect x="526" y="180" width="60" height="42" fill="#fff"/><path d="M531 185H553V217H531Z M558 185H581V217H558Z" fill="#533049"/><rect x="522" y="220" width="68" height="7" rx="3" fill="#fff"/>
+<rect x="-1500" y="240" width="4000" height="200" fill="var(--snow)"/>
+<path d="M-1500 256H470L500 240H448L-1500 246Z" fill="light-dark(#d5c4d9,#58405f)"/><rect x="-1500" y="250" width="1950" height="24" fill="light-dark(#d5c4d9,#58405f)"/>
+<g id="cars">
+<g class="car gone"><path d="M418 238L452 222V262L418 244Z" fill="#fff3b0" opacity=".7"/><use href="#carShape" x="297" y="204" fill="#14808a"/></g>
+<g class="car gone"><use href="#carShape" x="160" y="204" fill="#e0a32e"/></g>
+<g class="car gone"><use href="#carShape" x="23" y="204" fill="#6b4fa0"/></g>
+</g>
+</svg>
+</header>
+<main>
+<style>
+#start{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+#start button{font-size:18px;padding-inline:22px}
+@media(max-width:480px){#start{grid-template-columns:minmax(0,1fr)}#start button{min-height:60px;font-size:20px}}
+#msg{color:light-dark(#a81f2e,#ff9d9d);font-weight:600}
+#live{display:grid;margin-top:14px}
+.now{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:2px solid var(--line);padding:12px 0}
+.now b,.now span{display:block}.now span{font-size:28px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+</style>
+<section>
+<form id="start"><label for="who">Who's in the driveway?<input id="who" maxlength="30" autocomplete="off" placeholder="Your name"></label><button class="go" id="go" disabled>I'm outside, start</button></form>
+<p id="msg" role="alert"></p>
+<div id="live"></div>
+</section>
+<style>
+#facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+#facts dd{margin:0;font-size:clamp(22px,6vw,38px);font-weight:800;line-height:1.1}#facts dt{color:var(--soft)}#facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.who{margin-top:14px}.who p{display:flex;justify-content:space-between;gap:12px;font-weight:600}.who p span:first-child{overflow-wrap:anywhere}
+.who i{display:block;height:16px;min-width:4px;background:var(--teal);border-radius:3px}
+</style>
+<section id="stats" hidden>
+<dl id="facts"><div><dt>Waits</dt><dd id="fN"></dd></div><div><dt>Average</dt><dd id="fA"></dd></div><div><dt>Longest</dt><dd id="fL"></dd></div></dl>
+</section>
+<section id="rank" hidden><h2>Who has waited the most</h2><div id="people"></div></section>
+<style>
+#log{list-style:none;margin:8px 0 0;padding:0}#log li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border-bottom:1px solid var(--line);padding:8px 0}
+#log .t{flex:1 1 150px;overflow-wrap:anywhere}#log small{display:block;color:var(--soft);font-size:14px}#log b{font-variant-numeric:tabular-nums}
+#log button{min-height:44px;padding:4px 10px;border-color:transparent;color:var(--teal)}
+#undo{display:flex;align-items:center;gap:12px;margin-top:10px}
+#add{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end;margin-top:12px}
+</style>
+<section>
+<h2>Every wait</h2>
+<p id="none">Nothing yet. The first person stuck outside starts the count.</p>
+<p id="undo" hidden><span>Wait deleted.</span><button type="button" id="undoB">Undo</button></p>
+<ul id="log"></ul>
+<button type="button" id="more" hidden>Show all</button>
+</section>
+<section>
+<h2 id="addH">Add one you forgot to time</h2>
+<form id="add"><label for="aWho">Name<input id="aWho" maxlength="30" autocomplete="off"></label><label for="aMin">Minutes<input id="aMin" inputmode="decimal" autocomplete="off"></label><button id="aGo" disabled>Add wait</button><button type="button" id="aX" hidden>Cancel</button></form>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),mem={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
+const p2=n=>String(n).padStart(2,'0');
+const parts=ms=>{const s=Math.max(0,Math.floor(ms/1000));return[Math.floor(s/3600),Math.floor(s/60)%60,s%60]};
+const clock=ms=>{const[h,m,s]=parts(ms);return h?`${h}:${p2(m)}:${p2(s)}`:`${m}:${p2(s)}`};
+const words=ms=>{const[h,m,s]=parts(ms);return h?`${h}h ${m}m`:m?`${m}m ${s}s`:`${s}s`};
+const key=n=>n.trim().toLowerCase();
+const API="https://driveway-waiting-api.vercel.app/api/waits";
+let rev=-1,skew=0,rows=[],ready=false,all=false,edit=null,gone=null,busy=false;
+const dur=r=>Math.max(0,(r.end??Date.now()+skew)-r.start);
+const say=t=>$('msg').textContent=t;
+const take=d=>{if(d.rev<rev)return;rev=d.rev;skew=d.now-Date.now();rows=d.rows;render()};
+async function call(body){
+  const r=await fetch(API,{signal:AbortSignal.timeout(15000),...(body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
+  const d=await r.json();if(!r.ok)throw Object.assign(new Error(),{told:d.error});return d;
+}
+const fail=e=>say(e.told||"That didn't save. Check your signal and try again.");
+async function write(body){if(busy)return false;busy=true;say('');try{take(await call(body));return true}catch(e){fail(e);return false}finally{busy=false}}
+
+function tick(){
+  const live=rows.filter(r=>r.end==null),[h,m,s]=parts(rows.reduce((a,r)=>a+dur(r),0));
+  const t=$('total');t.replaceChildren();
+  (h?[[h,'h'],[p2(m),'m'],[p2(s),'s']]:[[m,'m'],[p2(s),'s']]).forEach(([n,u])=>t.append(String(n),el('small',u)));
+  for(const r of live){const e=$('t-'+r.id);if(e)e.textContent=clock(dur(r))}
+}
+function render(){
+  const live=rows.filter(r=>r.end==null).sort((a,b)=>a.start-b.start),done=rows.filter(r=>r.end!=null).sort((a,b)=>b.start-a.start);
+  if(ready)$('state').textContent=live.length?(live.length===1?`${live[0].name} is outside right now`:`${live.length} people are outside right now`):rows.length?'wasted in his driveway so far':'No one has waited yet. Give it a minute.';
+  [...$('cars').children].forEach((c,i)=>c.classList.toggle('gone',i>=live.length));
+  $('glass').setAttribute('fill',live.length?'#ffd66b':'#533049');$('him').setAttribute('visibility',live.length?'visible':'hidden');
+  $('live').replaceChildren(...live.map(r=>{
+    const d=el('div',null,'now'),l=el('div'),n=el('span',clock(dur(r))),b=el('button',"He's out, stop",'go');n.id='t-'+r.id;l.append(el('b',r.name),n);
+    b.onclick=()=>write({op:'stop',id:r.id});d.append(l,b);return d}));
+  $('stats').hidden=$('rank').hidden=!done.length;$('none').hidden=!!rows.length||!ready;
+  if(done.length){
+    const ds=done.map(dur),sum=ds.reduce((a,b)=>a+b,0);$('fN').textContent=done.length;$('fA').textContent=words(sum/ds.length);$('fL').textContent=words(ds.reduce((a,b)=>Math.max(a,b),0));
+    const by=new Map();for(const r of done){const k=key(r.name),o=by.get(k)||{name:r.name,ms:0};o.ms+=dur(r);by.set(k,o)}
+    const ps=[...by.values()].sort((a,b)=>b.ms-a.ms);
+    $('people').replaceChildren(...ps.map(o=>{const d=el('div',null,'who'),p=el('p'),i=el('i');p.append(el('span',o.name),el('span',words(o.ms)));i.style.width=100*o.ms/(ps[0].ms||1)+'%';d.append(p,i);return d}));
+  }
+  $('log').replaceChildren(...(all?done:done.slice(0,10)).map(r=>{
+    const li=el('li'),t=el('div',r.name,'t'),e=el('button','Edit'),x=el('button','Delete');
+    t.append(el('small',new Date(r.start).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})));
+    e.setAttribute('aria-label',`Edit ${r.name}'s wait`);x.setAttribute('aria-label',`Delete ${r.name}'s wait`);
+    e.onclick=()=>{edit=r;$('aWho').value=r.name;$('aMin').value=+(dur(r)/6e4).toFixed(2);form();$('aMin').focus()};
+    x.onclick=async()=>{if(await write({op:'delete',id:r.id})){gone=r;$('undo').hidden=false}};
+    li.append(t,el('b',words(dur(r))),e,x);return li}));
+  $('more').hidden=all||done.length<=10;tick();
+}
+function form(){$('addH').textContent=edit?`Fix ${edit.name}'s wait`:'Add one you forgot to time';$('aGo').textContent=edit?'Save change':'Add wait';$('aX').hidden=!edit}
+function clear(){edit=null;$('aWho').value=$('aMin').value='';mem.set('aWho','');mem.set('aMin','');form()}
+
+$('who').value=mem.get('who');$('aWho').value=mem.get('aWho');$('aMin').value=mem.get('aMin');
+$('who').oninput=()=>mem.set('who',$('who').value);
+for(const i of['aWho','aMin'])$(i).oninput=()=>{if(!edit)mem.set(i,$(i).value)};
+$('start').onsubmit=e=>{e.preventDefault();if(!ready)return;const name=$('who').value.trim();
+  if(!name){say('Put your name in first.');$('who').focus();return}
+  if(rows.some(r=>r.end==null&&key(r.name)===key(name))){say(`${name} is already on the clock.`);return}
+  write({op:'start',name})};
+$('add').onsubmit=async e=>{e.preventDefault();if(!ready)return;const name=$('aWho').value.trim(),min=parseFloat($('aMin').value.replace(',','.'));
+  if(!name||!(min>0&&min<=1440)){say('Add a name and a number of minutes, up to 1440.');$('msg').scrollIntoView({block:'center'});return}
+  const ms=Math.round(min*6e4),r=edit;
+  if(await write(r?{op:'edit',id:r.id,name,ms}:{op:'add',name,ms}))clear()};
+$('aX').onclick=clear;$('more').onclick=()=>{all=true;render()};
+$('undoB').onclick=async()=>{const r=gone;if(r&&await write({op:'restore',id:r.id})){gone=null;$('undo').hidden=true}};
+setInterval(()=>{if(rows.some(r=>r.end==null))tick()},1000);
+
+// Poll while the page is visible: often when someone is waiting, rarely when not.
+let timer=0,polling=false;
+async function poll(){
+  clearTimeout(timer);if(document.hidden||polling)return;polling=true;
+  try{const d=await call();if(!ready){ready=true;$('go').disabled=$('aGo').disabled=false}if(d.rev!==rev||!rows.length)take(d);else skew=d.now-Date.now()}
+  catch{if(!ready)$('state').textContent="Can't reach the timer. Trying again…"}
+  polling=false;timer=setTimeout(poll,!ready?5000:rows.some(r=>r.end==null)?10000:30000);
+}
+document.addEventListener('visibilitychange',poll);poll();
+}
+</script>
+</body>
+</html>
