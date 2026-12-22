@@ -1,10 +1,12 @@
 // Shared store for https://dhruvdave.ca/waiting
 // GET  -> { rev, now, rows }
 // POST -> { op: 'start'|'stop'|'add'|'edit'|'delete'|'restore', at: { lat, lng, acc }, ... } -> same shape
-// Every op except 'stop' must come from within RADIUS of DRIVEWAY ("lat,lng", a secret env var).
+// 'draw' (raffle), 'pick' { punishment } and 'served' (new round) run the punishments.
+// Every op except 'stop' and 'served' must come from within RADIUS of DRIVEWAY ("lat,lng", a secret env var).
 // The caller's position is only compared, never stored or logged, and no distance is returned.
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { get, put } from '@vercel/blob';
+import { POOL, health } from '../game.js';
 
 const FILE = 'waits.json';
 const ORIGINS = ['https://dhruvdave.ca', 'https://www.dhruvdave.ca'];
@@ -43,7 +45,16 @@ const cleanMs = v => {
   return Math.round(v);
 };
 
-export function apply(rows, b, now) {
+const round = d => (d.round ??= { since: 0, draw: null });
+
+export function apply(d, b, now) {
+  const { rows } = d;
+  const settle = (id, how) => {
+    const r = round(d), h = health(rows, r.since);
+    if (r.draw) throw new Bad('His punishment is already decided.');
+    if (h.hearts) throw new Bad('He still has hearts left.');
+    r.draw = { id, how, by: h.by, at: now };
+  };
   const find = (deleted = false) => {
     const r = rows.find(r => r.id === b.id && !!r.deleted === deleted);
     if (!r) throw new Bad('That wait is no longer there.');
@@ -64,11 +75,27 @@ export function apply(rows, b, now) {
     case 'edit': { const r = find(), name = cleanName(b.name), ms = cleanMs(b.ms); r.name = name; r.end = r.start + ms; break; }
     case 'delete': find().deleted = true; break; // kept in the file, so it can be recovered
     case 'restore': delete find(true).deleted; break;
+    case 'draw': { // skip ones he has already done until he has done them all
+      const past = (d.past ?? []).map(p => p.id), fresh = POOL.filter(p => !past.includes(p.id)), from = fresh.length ? fresh : POOL;
+      settle(from[randomInt(from.length)].id, 'draw');
+      break;
+    }
+    case 'pick':
+      if (!POOL.some(p => p.id === b.punishment)) throw new Bad('Pick one from the list.');
+      settle(b.punishment, 'pick');
+      break;
+    case 'served': {
+      const r = round(d);
+      if (!r.draw) throw new Bad('There is no punishment waiting.');
+      (d.past ??= []).push({ ...r.draw, served: now });
+      d.round = { since: now, draw: null };
+      break;
+    }
     default: throw new Bad('Unknown action.');
   }
 }
 
-const view = d => ({ rev: d.rev, now: Date.now(), rows: d.rows.filter(r => !r.deleted).map(({ id, name, start, end }) => ({ id, name, start, end })) });
+const view = d => ({ rev: d.rev, now: Date.now(), pool: POOL, health: health(d.rows, round(d).since), draw: round(d).draw, past: d.past ?? [], rows: d.rows.filter(r => !r.deleted).map(({ id, name, start, end }) => ({ id, name, start, end })) });
 
 export default async function handler(req, res) {
   const origin = req.headers.origin;
@@ -88,11 +115,11 @@ export default async function handler(req, res) {
     if (origin && !ORIGINS.includes(origin)) return res.status(403).json({ error: 'Not allowed.' });
     const body = req.body;
     if (!body || typeof body !== 'object') throw new Bad('Nothing sent.');
-    if (body.op !== 'stop') checkNear(body.at);
+    if (body.op !== 'stop' && body.op !== 'served') checkNear(body.at);
     // Two phones can save at once: write only if the file is unchanged, otherwise re-read and redo.
     for (let i = 0; ; i++) {
       const { data, etag } = await load();
-      apply(data.rows, body, Date.now());
+      apply(data, body, Date.now());
       data.rev++;
       try {
         await put(FILE, JSON.stringify(data), {
